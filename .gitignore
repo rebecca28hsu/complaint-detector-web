@@ -1,0 +1,12 @@
+
+app/weights/
+*.pt
+*.pth
+*.bin
+
+venv/
+__pycache__/
+*.pyc
+
+.env
+.DS_Store

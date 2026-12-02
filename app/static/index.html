@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Complaint Detector</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #fff;
+      --text: #1c2430;
+      --muted: #667085;
+      --line: #e3e6eb;
+      --accent: #2563eb;
+      --bad: #dc2626;
+      --good: #16a34a
+    }
+
+    @media(prefers-color-scheme:dark) {
+      :root {
+        --bg: #111418;
+        --card: #1a1f26;
+        --text: #e7eaee;
+        --muted: #98a2b3;
+        --line: #2a313b;
+        --accent: #60a5fa;
+        --bad: #f87171;
+        --good: #4ade80
+      }
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, "Noto Sans TC", sans-serif;
+      line-height: 1.5
+    }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 32px 16px
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin: 0 0 4px
+    }
+
+    p.sub {
+      color: var(--muted);
+      margin: 0 0 20px
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      resize: vertical
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      padding: 6px 12px
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      padding: 10px 20px;
+      margin-top: 12px
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait
+    }
+
+    .ex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: .85rem
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: .85rem;
+      margin-top: 8px
+    }
+
+    #out {
+      margin-top: 20px;
+      display: none
+    }
+
+    .verdict {
+      font-size: 1.3rem;
+      font-weight: 600
+    }
+
+    .bar {
+      height: 10px;
+      border-radius: 5px;
+      background: var(--line);
+      overflow: hidden;
+      margin: 8px 0 16px
+    }
+
+    .bar>div {
+      height: 100%;
+      width: 0;
+      transition: width .4s
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--line);
+      padding: 8px 0
+    }
+
+    .row span:first-child {
+      color: var(--muted)
+    }
+
+    #err {
+      color: var(--bad);
+      margin-top: 12px
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>Complaint Detector</h1>
+    <p class="sub">BERT 多任務模型：判斷評論是否為抱怨，並辨識領域與主觀性</p>
+    <div class="card">
+      <textarea id="text" placeholder="Paste an English review or tweet..."></textarea>
+      <div class="ex">
+        <button data-t="my flight was delayed 3 hours and nobody told us anything">範例：航班延誤</button>
+        <button data-t="thank you so much, the service was great and the staff were lovely">範例：稱讚服務</button>
+        <button data-t="this phone battery dies in two hours, total waste of money">範例：手機電池</button>
+      </div>
+      <p class="note">模型以英文推文訓練，請輸入英文；中文會被前處理清掉。</p>
+      <button class="primary" id="go">分析</button>
+      <div id="err"></div>
+      <div id="out">
+        <div class="verdict" id="verdict"></div>
+        <div class="bar">
+          <div id="fill"></div>
+        </div>
+        <div class="row"><span>抱怨機率</span><span id="p"></span></div>
+        <div class="row"><span>領域</span><span id="dom"></span></div>
+        <div class="row"><span>主觀性類別</span><span id="sub"></span></div>
+      </div>
+    </div>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    document.querySelectorAll('.ex button').forEach(b => b.onclick = () => { $('text').value = b.dataset.t; });
+    $('go').onclick = async () => {
+      const text = $('text').value.trim();
+      $('err').textContent = '';
+      if (!text) { $('err').textContent = '請先輸入評論'; return; }
+      $('go').disabled = true; $('go').textContent = '分析中...';
+      try {
+        const r = await fetch('/predict', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+        if (!r.ok) throw new Error('伺服器回應 ' + r.status);
+        const d = await r.json();
+        const pct = d.complaint.probability * 100;
+        const bad = d.complaint.is_complaint;
+        $('verdict').textContent = bad ? '😠 這是一則抱怨' : '😊 不是抱怨';
+        $('verdict').style.color = bad ? 'var(--bad)' : 'var(--good)';
+        $('fill').style.width = pct + '%';
+        $('fill').style.background = bad ? 'var(--bad)' : 'var(--good)';
+        $('p').textContent = pct.toFixed(1) + '%';
+        $('dom').textContent = d.domain.label + '（' + (d.domain.probability * 100).toFixed(0) + '%）';
+        $('sub').textContent = d.subjectivity.label + '（' + (d.subjectivity.probability * 100).toFixed(0) + '%）';
+        $('out').style.display = 'block';
+      } catch (e) {
+        $('err').textContent = '分析失敗：' + e.message + '（免費主機休眠後第一次較慢，請稍後再試）';
+      } finally { $('go').disabled = false; $('go').textContent = '分析'; }
+    };
+  </script>
+</body>
+
+</html>
