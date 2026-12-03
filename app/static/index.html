@@ -5,207 +5,605 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Complaint Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
   <style>
     :root {
-      --bg: #f6f7f9;
-      --card: #fff;
-      --text: #1c2430;
-      --muted: #667085;
-      --line: #e3e6eb;
-      --accent: #2563eb;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-sec: #475569;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #18181b;
+      --primary-hover: #27272a;
       --bad: #dc2626;
-      --good: #16a34a
-    }
-
-    @media(prefers-color-scheme:dark) {
-      :root {
-        --bg: #111418;
-        --card: #1a1f26;
-        --text: #e7eaee;
-        --muted: #98a2b3;
-        --line: #2a313b;
-        --accent: #60a5fa;
-        --bad: #f87171;
-        --good: #4ade80
-      }
+      --bad-bg: #fef2f2;
+      --bad-border: #fecaca;
+      --good: #16a34a;
+      --good-bg: #f0fdf4;
+      --good-border: #bbf7d0;
     }
 
     * {
-      box-sizing: border-box
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      margin: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, "Noto Sans TC", sans-serif;
-      line-height: 1.5
+      font-family: 'Inter', system-ui, -apple-system, "Noto Sans TC", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding: 48px 16px;
     }
 
     main {
-      max-width: 680px;
+      max-width: 700px;
       margin: 0 auto;
-      padding: 32px 16px
+    }
+
+    .tag-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sec);
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .tag-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--good);
     }
 
     h1 {
-      font-size: 1.6rem;
-      margin: 0 0 4px
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 6px;
     }
 
     p.sub {
-      color: var(--muted);
-      margin: 0 0 20px
+      color: var(--text-sec);
+      font-size: 15px;
+      margin-bottom: 24px;
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 20px
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02);
+    }
+
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .char-count {
+      font-weight: 400;
+      font-size: 12px;
+      color: var(--muted);
     }
 
     textarea {
       width: 100%;
-      min-height: 110px;
-      padding: 12px;
+      min-height: 124px;
+      padding: 14px;
       border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--bg);
+      border-radius: 10px;
+      background: #ffffff;
       color: var(--text);
       font: inherit;
-      resize: vertical
+      font-size: 15px;
+      resize: vertical;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    button {
-      font: inherit;
-      cursor: pointer;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: var(--text);
-      padding: 6px 12px
+    textarea::placeholder {
+      color: #94a3b8;
     }
 
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      padding: 10px 20px;
-      margin-top: 12px
-    }
-
-    button:disabled {
-      opacity: .6;
-      cursor: wait
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.06);
     }
 
     .ex {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
-      margin-top: 10px;
-      font-size: .85rem
+      margin-top: 12px;
+    }
+
+    .ex-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .ex button {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--subtle);
+      color: var(--text-sec);
+      padding: 5px 12px;
+      transition: all 0.15s ease;
+    }
+
+    .ex button:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
     }
 
     .note {
       color: var(--muted);
-      font-size: .85rem;
-      margin-top: 8px
+      font-size: 12.5px;
     }
 
+    .btn-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button.secondary {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--text-sec);
+      padding: 9px 16px;
+      transition: background 0.15s ease;
+    }
+
+    button.secondary:hover {
+      background: var(--subtle);
+      color: var(--text);
+    }
+
+    button.primary {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+      padding: 9px 22px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    #err {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--bad-bg);
+      border: 1px solid var(--bad-border);
+      color: var(--bad);
+      font-size: 13.5px;
+    }
+
+    /* 結果卡片 */
     #out {
       margin-top: 20px;
-      display: none
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      animation: fadeUp 0.2s ease-out;
     }
 
-    .verdict {
-      font-size: 1.3rem;
-      font-weight: 600
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .verdict-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .verdict-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .verdict-badge {
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .bar-wrap {
+      margin-bottom: 20px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-sec);
+      margin-bottom: 6px;
     }
 
     .bar {
-      height: 10px;
-      border-radius: 5px;
-      background: var(--line);
+      height: 8px;
+      border-radius: 999px;
+      background: var(--subtle);
       overflow: hidden;
-      margin: 8px 0 16px
     }
 
     .bar>div {
       height: 100%;
       width: 0;
-      transition: width .4s
+      border-radius: 999px;
+      transition: width 0.4s ease;
     }
 
-    .row {
+    .grid-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-item {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .metric-item .k {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-item .v {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .metric-item .s {
+      font-size: 12px;
+      color: var(--text-sec);
+      margin-top: 2px;
+    }
+
+    /* FAQ 設計說明手風琴區塊 */
+    .faq-section {
+      margin-top: 24px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+
+    .faq-header {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .faq-header span {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    details {
+      border-top: 1px solid var(--line);
+      padding: 12px 0;
+    }
+
+    details:last-of-type {
+      padding-bottom: 0;
+    }
+
+    summary {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
       display: flex;
       justify-content: space-between;
-      border-top: 1px solid var(--line);
-      padding: 8px 0
+      align-items: center;
+      transition: color 0.15s ease;
     }
 
-    .row span:first-child {
-      color: var(--muted)
+    summary::-webkit-details-marker {
+      display: none;
     }
 
-    #err {
-      color: var(--bad);
-      margin-top: 12px
+    summary::after {
+      content: "+";
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+
+    details[open] summary::after {
+      content: "−";
+    }
+
+    summary:hover {
+      color: var(--muted);
+    }
+
+    details p {
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: var(--text-sec);
+      line-height: 1.65;
+    }
+
+    .page-footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 12px;
+      color: var(--muted);
     }
   </style>
 </head>
 
 <body>
   <main>
-    <h1>Complaint Detector</h1>
-    <p class="sub">BERT 多任務模型：判斷評論是否為抱怨，並辨識領域與主觀性</p>
+    <h1>🟢Complaint Detector</h1>
+    <p class="sub">BERT 多任務模型：判斷評論是否為抱怨，並辨識評論類別及主客觀性
+      <br>抱怨定義為「陳述具體問題」，若「單純情緒宣洩」則歸類非抱怨
+    </p>
+
     <div class="card">
-      <textarea id="text" placeholder="Paste an English review or tweet..."></textarea>
-      <div class="ex">
-        <button data-t="my flight was delayed 3 hours and nobody told us anything">範例：航班延誤</button>
-        <button data-t="thank you so much, the service was great and the staff were lovely">範例：稱讚服務</button>
-        <button data-t="this phone battery dies in two hours, total waste of money">範例：手機電池</button>
+      <div class="field-header">
+        <span>評論內容</span>
+        <span class="char-count" id="cnt">0 字元</span>
       </div>
-      <p class="note">模型以英文推文訓練，請輸入英文；中文會被前處理清掉。</p>
-      <button class="primary" id="go">分析</button>
+      <textarea id="text" placeholder="Paste an English review or tweet..."></textarea>
+
+      <div class="ex">
+        <span class="ex-label">範例測試：</span>
+        <button type="button" data-t="my flight was delayed 3 hours and nobody told us anything">航班延誤</button>
+        <button type="button"
+          data-t="The software crashes every time I try to export the file to PDF after the latest update.">軟體問題</button>
+        <button type="button" data-t="this phone battery dies in two hours, total waste of money">手機電池</button>
+      </div>
+
+      <div class="footer-bar">
+        <p class="note">⚠️模型以英文訓練，請輸入英文；中文無法辨識。</p>
+        <div class="btn-actions">
+          <button type="button" class="secondary" id="clear">清除</button>
+          <button type="button" class="primary" id="go">分析評論</button>
+        </div>
+      </div>
+
       <div id="err"></div>
-      <div id="out">
-        <div class="verdict" id="verdict"></div>
+    </div>
+
+    <div id="out">
+      <div class="verdict-row">
+        <span class="verdict-title">模型推論結果</span>
+        <span class="verdict-badge" id="verdict"></span>
+      </div>
+
+      <div class="bar-wrap">
+        <div class="bar-meta">
+          <span>抱怨傾向機率 (Complaint Probability)</span>
+          <strong id="p"></strong>
+        </div>
         <div class="bar">
           <div id="fill"></div>
         </div>
-        <div class="row"><span>抱怨機率</span><span id="p"></span></div>
-        <div class="row"><span>領域</span><span id="dom"></span></div>
-        <div class="row"><span>主觀性類別</span><span id="sub"></span></div>
+      </div>
+
+      <div class="grid-metrics">
+        <div class="metric-item">
+          <div class="k">主任務判定</div>
+          <div class="v" id="comp-label"></div>
+          <div class="s" id="comp-sub"></div>
+        </div>
+        <div class="metric-item">
+          <div class="k">類別</div>
+          <div class="v" id="dom"></div>
+          <div class="s" id="dom-prob"></div>
+        </div>
+        <div class="metric-item">
+          <div class="k">主客觀</div>
+          <div class="v" id="sub"></div>
+          <div class="s" id="sub-prob"></div>
+        </div>
       </div>
     </div>
+    <section class="faq-section">
+      <div class="faq-header">
+        說明
+      </div>
+
+      <details open>
+        <summary>為什麼要加入「類別」作為輔助任務？</summary>
+        <p>不同產業領域在表達不滿時具有高度特定的高頻詞彙分佈（例如航空業常出現 <em>delay, gate, luggage</em>，電子產品則集中於 <em>battery, update,
+            screen</em>）。引入類別作為輔助任務，能引導共享編碼器捕捉各領域專屬的實體與異常特徵，提升跨領域的泛化能力。</p>
+      </details>
+
+      <details>
+        <summary>為什麼要加入「主客觀辨識」作為輔助任務？</summary>
+        <p>
+          社群媒體中的「抱怨」並不等同於「負面情緒」。加入主客觀辨識能幫助模型將「語氣」與「問題事實」解耦：一方面<strong>救回語氣冷靜、不帶情緒形容詞的客觀抱怨</strong>（如純粹描述產品缺件或瑕疵），另一方面<strong>排除情緒激動但無實質客訴事由的純抒發文</strong>。
+        </p>
+      </details>
+
+      <details>
+        <summary>模型如何區分「抱怨」與「單純負面情緒」？</summary>
+        <p>判斷核心在於<strong>「是否指出具體的預期落差或問題事實」</strong>。即使句子充滿負面情緒詞（如 <em>exhausted, worst
+            day</em>），若無具體指責對象或問題細節，仍會歸類為非抱怨；反之，只要明確點出服務失誤或產品異常，即使語氣平淡也能被準確識別。</p>
+      </details>
+    </section>
+    <div class="page-footer">
+
+    </div>
   </main>
+
   <script>
     const $ = id => document.getElementById(id);
-    document.querySelectorAll('.ex button').forEach(b => b.onclick = () => { $('text').value = b.dataset.t; });
+
+    $('text').addEventListener('input', () => {
+      $('cnt').textContent = $('text').value.length + ' 字元';
+    });
+
+    document.querySelectorAll('.ex button').forEach(b => {
+      b.onclick = () => {
+        $('text').value = b.dataset.t;
+        $('cnt').textContent = $('text').value.length + ' 字元';
+        $('err').style.display = 'none';
+      };
+    });
+
+    $('clear').onclick = () => {
+      $('text').value = '';
+      $('cnt').textContent = '0 字元';
+      $('out').style.display = 'none';
+      $('err').style.display = 'none';
+    };
+
     $('go').onclick = async () => {
       const text = $('text').value.trim();
+      $('err').style.display = 'none';
       $('err').textContent = '';
-      if (!text) { $('err').textContent = '請先輸入評論'; return; }
-      $('go').disabled = true; $('go').textContent = '分析中...';
+
+      if (!text) {
+        $('err').textContent = '請先輸入評論';
+        $('err').style.display = 'block';
+        return;
+      }
+
+      $('go').disabled = true;
+      $('go').textContent = '分析中...';
+
       try {
-        const r = await fetch('/predict', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+        const r = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
         if (!r.ok) throw new Error('伺服器回應 ' + r.status);
         const d = await r.json();
+
         const pct = d.complaint.probability * 100;
         const bad = d.complaint.is_complaint;
-        $('verdict').textContent = bad ? '😠 這是一則抱怨' : '😊 不是抱怨';
+
+        $('verdict').textContent = bad ? '偵測到抱怨內容 (Complaint)' : '一般非抱怨評論 (Non-Complaint)';
         $('verdict').style.color = bad ? 'var(--bad)' : 'var(--good)';
+        $('verdict').style.background = bad ? 'var(--bad-bg)' : 'var(--good-bg)';
+        $('verdict').style.border = '1px solid ' + (bad ? 'var(--bad-border)' : 'var(--good-border)');
+
         $('fill').style.width = pct + '%';
         $('fill').style.background = bad ? 'var(--bad)' : 'var(--good)';
         $('p').textContent = pct.toFixed(1) + '%';
-        $('dom').textContent = d.domain.label + '（' + (d.domain.probability * 100).toFixed(0) + '%）';
-        $('sub').textContent = d.subjectivity.label + '（' + (d.subjectivity.probability * 100).toFixed(0) + '%）';
+
+        $('comp-label').textContent = bad ? 'Complaint' : 'Non-Complaint';
+        $('comp-sub').textContent = '信心度 ' + pct.toFixed(1) + '%';
+
+        const rawDomain = (d.domain.label || '').trim();
+        const otherLabels = ['random_tweet', 'random_reply'];
+        const displayDomain = otherLabels.includes(rawDomain.toLowerCase()) ? 'Other' : rawDomain;
+
+        $('dom').textContent = displayDomain;
+        $('dom-prob').textContent = '信心度 ' + (d.domain.probability * 100).toFixed(0) + '%';
+
+        const rawSub = String(d.subjectivity.label ?? '').trim().toLowerCase();
+        const isSubjective = rawSub === '1' || rawSub === 'subjective';
+        const displaySub = isSubjective ? '主觀' : '客觀 ';
+
+        $('sub').textContent = displaySub;
+        $('sub-prob').textContent = '信心度 ' + (d.subjectivity.probability * 100).toFixed(0) + '%';
+
         $('out').style.display = 'block';
       } catch (e) {
-        $('err').textContent = '分析失敗：' + e.message + '（免費主機休眠後第一次較慢，請稍後再試）';
-      } finally { $('go').disabled = false; $('go').textContent = '分析'; }
+        $('err').textContent = '分析失敗：' + e.message + '（雲端服務休眠後第一次啟動較慢，請稍後再試）';
+        $('err').style.display = 'block';
+      } finally {
+        $('go').disabled = false;
+        $('go').textContent = '分析評論';
+      }
     };
   </script>
 </body>
