@@ -18,7 +18,6 @@ MAX_LEN = 128
 
 
 def get_weights_path() -> str:
-    """本機有檔案就直接用；沒有（例如雲端部署）就從 Hugging Face Hub 下載。"""
     if os.path.exists(WEIGHTS_PATH):
         return WEIGHTS_PATH
     from huggingface_hub import hf_hub_download
@@ -34,7 +33,6 @@ app = FastAPI(title="Complaint Detector API")
 
 
 def preprocess(text: str) -> str:
-    # 必須和訓練時 preprocess_tweet 完全一致
     text = re.sub(r"http\S+|www\.\S+", " ", text)
     text = re.sub(r"[^a-zA-Z0-9\s!?]", " ", text)
     return text.strip()
@@ -70,7 +68,6 @@ def predict(review: Review):
             "label": VALID_DOMAINS[dom_p.argmax().item()],
             "probability": round(dom_p.max().item(), 4),
         },
-        # 0/1 的實際意義請對照你的資料集定義
         "subjectivity": {
             "label": int(sub_p.argmax()),
             "probability": round(sub_p.max().item(), 4),
