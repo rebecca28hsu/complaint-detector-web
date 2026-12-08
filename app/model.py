@@ -1,4 +1,3 @@
-"""與 Colab 訓練時完全相同的模型結構（forward 邏輯不可改，否則權重對不上）。"""
 import torch
 import torch.nn as nn
 from transformers import BertConfig, BertModel
@@ -21,7 +20,6 @@ def _tower(out_dim, dropout):
 class MultiTaskBert(nn.Module):
     def __init__(self, domain_dim=11, complaint_dim=2, subjectivity_dim=2, dropout=0.3):
         super().__init__()
-        # 只下載 config，不下載預訓練權重（權重會由 .pt 檔載入）
         self.bert = BertModel(BertConfig.from_pretrained(BERT_MODEL_NAME))
 
         self.log_var_domain = nn.Parameter(torch.tensor(0.0))
